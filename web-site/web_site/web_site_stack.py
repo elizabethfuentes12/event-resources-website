@@ -20,30 +20,22 @@ class WebSiteStack(Stack):
             self, "EventWebsiteBucket",
             public_read_access=False,
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            enforce_ssl=True,
+            minimum_tls_version=1.2,
             removal_policy=RemovalPolicy.DESTROY,
             auto_delete_objects=True
         )
 
-        # Origin Access Identity - SOLO CloudFront puede acceder
-        oai = cloudfront.OriginAccessIdentity(
-            self, "EventWebsiteOAI",
-            comment="OAI for private Event Website"
-        )
-
-        # Dar permisos ÚNICAMENTE a CloudFront
-        bucket.grant_read(oai)
-
-        # CloudFront distribution - ÚNICA forma de acceso
+        # CloudFront distribution - ÚNICA forma de acceso (Origin Access Control)
         distribution = cloudfront.Distribution(
             self, "EventWebsiteDistribution",
             default_behavior=cloudfront.BehaviorOptions(
-                origin=origins.S3Origin(
-                    bucket,
-                    origin_access_identity=oai
-                ),
-                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS
+                origin=origins.S3BucketOrigin.with_origin_access_control(bucket),
+                viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+                response_headers_policy=cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS
             ),
-            default_root_object="index.html"
+            default_root_object="index.html",
+            http_version=cloudfront.HttpVersion.HTTP2_AND_3
         )
 
         # Deploy del contenido web

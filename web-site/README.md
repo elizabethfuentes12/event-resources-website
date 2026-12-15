@@ -7,12 +7,12 @@ Deploy a static event resources website to **Amazon S3** with **CloudFront** as 
 Before you begin, make sure you have:
 
 1. **An AWS Account** - [Create one here](https://aws.amazon.com/free/) if you don't have one
-2. **AWS CLI** installed and configured - [Installation guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-3. **Node.js** (v18 or later) - [Download here](https://nodejs.org/)
-4. **Python 3.9+** - [Download here](https://www.python.org/downloads/)
+2. **AWS CLI** v2.32.0 or later - [Installation guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+3. **Node.js** v22 or later - [Download here](https://nodejs.org/)
+4. **Python 3.10+** - [Download here](https://www.python.org/downloads/)
 5. **AWS CDK CLI** - Install it globally:
    ```bash
-   npm install -g aws-cdk
+   npm install -g aws-cdk@2.1150.0
    ```
 
 ## How It Works
@@ -22,7 +22,7 @@ event_config.json  -->  index.html (reads JSON)  -->  S3 Bucket  -->  CloudFront
 ```
 
 - Your website files (`index.html`, `styles.css`, `event_config.json`, images) are uploaded to an **S3 bucket**
-- **CloudFront** serves them globally with HTTPS
+- **CloudFront** serves them globally with HTTPS. The bucket stays private: only CloudFront can read it, through [Origin Access Control](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html), and it rejects any request that is not TLS
 - You only need to edit `event_config.json` to customize the page for each event
 
 ## Step 1 - Configure Your Event
@@ -95,17 +95,13 @@ Open [http://localhost:8080](http://localhost:8080) in your browser.
 
 ## Step 3 - Configure AWS Credentials
 
-If you haven't configured AWS CLI yet:
+Sign in with the same credentials you use for the AWS Management Console:
 
 ```bash
-aws configure
+aws login
 ```
 
-It will ask for:
-- **AWS Access Key ID** - Get it from [IAM Console](https://console.aws.amazon.com/iam/) > Users > Security credentials
-- **AWS Secret Access Key** - Same place as above
-- **Default region** - e.g., `us-east-1`
-- **Output format** - `json`
+Your browser opens to sign in. The CLI then gets temporary credentials that refresh on their own, so you don't create long-term access keys. If you sign in as an IAM user, the user needs the `SignInLocalDevelopmentAccess` managed policy (root needs nothing extra). If it asks for a region, enter one such as `us-east-1`. If your organization uses IAM Identity Center, run `aws configure sso` instead. [Learn more about `aws login`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
 
 ## Step 4 - Set Up the Project
 
@@ -116,6 +112,13 @@ source .venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
+```
+
+Optional: run the unit tests.
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
 ```
 
 ## Step 5 - Bootstrap CDK (First Time Only)
@@ -153,6 +156,8 @@ To update the page for a new event:
 2. Replace images in `website/img/` if needed
 3. Run `cdk deploy` again
 
+If you deployed this stack before it switched to Origin Access Control, the first update swaps the access method and the site can return brief 403 errors while the bucket policy propagates, so run it well before your event.
+
 ## Clean Up
 
 To remove all resources and avoid charges:
@@ -161,6 +166,14 @@ To remove all resources and avoid charges:
 cdk destroy
 ```
 
+If you picked the CloudFront **Free** plan, CloudFront won't delete a distribution that is on a pricing plan, so clean up in this order:
+
+1. In the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and cancel its pricing plan. Free plans cancel immediately.
+2. Run `cdk destroy`.
+3. In the [AWS WAF console](https://console.aws.amazon.com/wafv2/homev2), set the region to **Global (CloudFront)** and delete the web ACL the plan attached to your distribution. CDK didn't create it, so `cdk destroy` leaves it behind, and it may keep billing (standard AWS WAF pricing) once the plan is gone.
+
+See [Delete a distribution](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowToDeleteDistribution.html) and [Delete a web ACL](https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-deleting.html).
+
 ## Project Structure
 
 ```
@@ -168,7 +181,6 @@ web-site/
   app.py                    # CDK app entry point
   cdk.json                  # CDK configuration
   requirements.txt          # Python dependencies
-  event_config.json         # Legacy config (not used by the website)
   web_site/
     web_site_stack.py       # CDK stack (S3 + CloudFront)
   website/
@@ -193,16 +205,16 @@ web-site/
 
 | Problem | Solution |
 |---------|----------|
-| `cdk: command not found` | Run `npm install -g aws-cdk` |
-| `Unable to resolve AWS account` | Run `aws configure` and set your credentials |
+| `cdk: command not found` | Run `npm install -g aws-cdk@2.1150.0` |
+| `Unable to resolve AWS account` | Run `aws login` to sign in again |
 | `CDK bootstrap required` | Run `cdk bootstrap` first |
 | Page shows old content after deploy | Wait a few minutes for CloudFront cache to update, or run an invalidation |
 
 ## Cost
 
-This runs at zero cost under [AWS Free Tier](https://aws.amazon.com/free/):
+A small event page costs little or nothing:
 
-- **Amazon S3**: 5 GB storage, 20,000 GET requests/month
-- **Amazon CloudFront**: 1 TB data transfer, 10M requests/month
+- **New AWS accounts** get up to $200 in [Free Tier credits](https://aws.amazon.com/free/) and can choose the free account plan, which lasts 6 months or until the credits run out.
+- **Amazon CloudFront flat-rate Free plan** (optional, $0/month): 1M requests, 100 GB data transfer and 5 GB of S3 storage credits, with no overage charges. It needs the paid account plan: accounts on the free account plan aren't eligible, and your Free Tier credits still apply after you upgrade. If you stay on the free account plan, skip this and the site runs on pay-as-you-go pricing covered by your credits. To enroll, after `cdk deploy` open the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and pick the **Free** pricing plan. The plan attaches an AWS WAF web ACL that CDK doesn't manage, and running `cdk deploy` again on a distribution that is on a plan hasn't been tested with this sample. See [Clean Up](#clean-up) before you delete the stack. [Plan details](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html).
 
 For detailed pricing: [S3 Pricing](https://aws.amazon.com/s3/pricing/) | [CloudFront Pricing](https://aws.amazon.com/cloudfront/pricing/) | [AWS Pricing Calculator](https://calculator.aws)
