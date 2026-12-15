@@ -9,7 +9,7 @@ Before you begin, make sure you have:
 1. **An AWS Account** - [Create one here](https://aws.amazon.com/free/) if you don't have one
 2. **AWS CLI** v2.32.0 or later - [Installation guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 3. **Node.js** v22 or later - [Download here](https://nodejs.org/)
-4. **Python 3.12+** - [Download here](https://www.python.org/downloads/)
+4. **Python 3.10+** - [Download here](https://www.python.org/downloads/)
 5. **AWS CDK CLI** - Install it globally:
    ```bash
    npm install -g aws-cdk@2.1150.0
