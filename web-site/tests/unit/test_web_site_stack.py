@@ -32,7 +32,7 @@ def test_distribution_sets_security_headers():
     _template().has_resource_properties("AWS::CloudFront::Distribution", {
         "DistributionConfig": assertions.Match.object_like({
             "DefaultCacheBehavior": assertions.Match.object_like({
-                "ResponseHeadersPolicyId": assertions.Match.any_value(),
+                "ResponseHeadersPolicyId": "67f7725c-6f97-4210-82d7-5512b31e9d03",
             }),
         }),
     })
@@ -42,3 +42,10 @@ def test_lambdas_use_supported_runtimes():
     functions = _template().find_resources("AWS::Lambda::Function")
     runtimes = {f["Properties"].get("Runtime") for f in functions.values()}
     assert runtimes.isdisjoint({"python3.9", "nodejs18.x"}), runtimes
+
+
+def test_bucket_deployment_lambda_is_arm64():
+    _template().has_resource_properties("AWS::Lambda::Function", {
+        "Runtime": "python3.13",
+        "Architectures": ["arm64"],
+    })

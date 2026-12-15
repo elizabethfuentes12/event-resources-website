@@ -101,7 +101,7 @@ Sign in with the same credentials you use for the AWS Management Console:
 aws login
 ```
 
-Your browser opens to sign in. The CLI then gets temporary credentials that refresh on their own, so you don't create long-term access keys. If it asks for a region, enter one such as `us-east-1`. If your organization uses IAM Identity Center, run `aws configure sso` instead. [Learn more about `aws login`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
+Your browser opens to sign in. The CLI then gets temporary credentials that refresh on their own, so you don't create long-term access keys. If you sign in as an IAM user, the user needs the `SignInLocalDevelopmentAccess` managed policy (root needs nothing extra). If it asks for a region, enter one such as `us-east-1`. If your organization uses IAM Identity Center, run `aws configure sso` instead. [Learn more about `aws login`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
 
 ## Step 4 - Set Up the Project
 
@@ -156,6 +156,8 @@ To update the page for a new event:
 2. Replace images in `website/img/` if needed
 3. Run `cdk deploy` again
 
+If you deployed this stack before it switched to Origin Access Control, the first update swaps the access method and the site can return brief 403 errors while the bucket policy propagates, so run it well before your event.
+
 ## Clean Up
 
 To remove all resources and avoid charges:
@@ -163,6 +165,14 @@ To remove all resources and avoid charges:
 ```bash
 cdk destroy
 ```
+
+If you picked the CloudFront **Free** plan, CloudFront won't delete a distribution that is on a pricing plan, so clean up in this order:
+
+1. In the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and cancel its pricing plan. Free plans cancel immediately.
+2. Run `cdk destroy`.
+3. In the [AWS WAF console](https://console.aws.amazon.com/wafv2/homev2), set the region to **Global (CloudFront)** and delete the web ACL the plan attached to your distribution. CDK didn't create it, so `cdk destroy` leaves it behind, and it bills on its own once the plan is gone.
+
+See [Delete a distribution](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowToDeleteDistribution.html) and [Delete a web ACL](https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-deleting.html).
 
 ## Project Structure
 
@@ -205,6 +215,6 @@ web-site/
 A small event page costs little or nothing:
 
 - **New AWS accounts** get up to $200 in [Free Tier credits](https://aws.amazon.com/free/) and can choose the free account plan, which lasts 6 months or until the credits run out.
-- **Amazon CloudFront flat-rate Free plan** ($0/month): 1M requests, 100 GB data transfer and 5 GB of S3 storage credits, with no overage charges. After `cdk deploy`, open the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and pick the **Free** pricing plan. Accounts still on the AWS Free Tier plan aren't eligible. [Plan details](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html).
+- **Amazon CloudFront flat-rate Free plan** (optional, $0/month): 1M requests, 100 GB data transfer and 5 GB of S3 storage credits, with no overage charges. It needs the paid account plan: accounts on the free account plan aren't eligible, and your Free Tier credits still apply after you upgrade. If you stay on the free account plan, skip this and the site runs on pay-as-you-go pricing covered by your credits. To enroll, after `cdk deploy` open the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and pick the **Free** pricing plan. The plan attaches an AWS WAF web ACL that CDK doesn't manage, and running `cdk deploy` again on a distribution that is on a plan hasn't been tested with this sample. See [Clean Up](#clean-up) before you delete the stack. [Plan details](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html).
 
 For detailed pricing: [S3 Pricing](https://aws.amazon.com/s3/pricing/) | [CloudFront Pricing](https://aws.amazon.com/cloudfront/pricing/) | [AWS Pricing Calculator](https://calculator.aws)
