@@ -170,7 +170,7 @@ If you picked the CloudFront **Free** plan, CloudFront won't delete a distributi
 
 1. In the [CloudFront console](https://console.aws.amazon.com/cloudfront/v4/home), choose your distribution and cancel its pricing plan. Free plans cancel immediately.
 2. Run `cdk destroy`.
-3. In the [AWS WAF console](https://console.aws.amazon.com/wafv2/homev2), set the region to **Global (CloudFront)** and delete the web ACL the plan attached to your distribution. CDK didn't create it, so `cdk destroy` leaves it behind, and it bills on its own once the plan is gone.
+3. In the [AWS WAF console](https://console.aws.amazon.com/wafv2/homev2), set the region to **Global (CloudFront)** and delete the web ACL the plan attached to your distribution. CDK didn't create it, so `cdk destroy` leaves it behind, and it may keep billing (standard AWS WAF pricing) once the plan is gone.
 
 See [Delete a distribution](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowToDeleteDistribution.html) and [Delete a web ACL](https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-deleting.html).
 
