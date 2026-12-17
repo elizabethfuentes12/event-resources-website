@@ -216,6 +216,8 @@ body {
 .resource-arrow svg { width: 20px; height: 20px; }
 .resource-card:hover .resource-arrow { transform: translateX(4px); color: var(--color-accent); }
 
+.resource-card.highlight { border: 2px solid var(--color-accent); }
+
 .resource-card.survey {
     background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
     border: 2px solid var(--color-survey);

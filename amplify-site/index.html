@@ -59,6 +59,21 @@
             arrow: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>'
         };
 
+        const make = (tag, className = '', text = '') => {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            node.textContent = text;
+            return node;
+        };
+        const safeUrl = url => {
+            try {
+                const { protocol } = new URL(url, location.href);
+                return protocol === 'http:' || protocol === 'https:' ? url : '#';
+            } catch {
+                return '#';
+            }
+        };
+
         fetch('event_config.json')
             .then(r => r.json())
             .then(config => {
@@ -78,35 +93,39 @@
                 // Tags
                 const tagsContainer = document.getElementById('event-tags');
                 if (event.tags) {
-                    event.tags.forEach(tag => {
-                        const span = document.createElement('span');
-                        span.className = 'tag';
-                        span.textContent = tag;
-                        tagsContainer.appendChild(span);
-                    });
+                    event.tags.forEach(tag => tagsContainer.appendChild(make('span', 'tag', tag)));
                 }
 
                 // Speakers
                 const speakersContainer = document.getElementById('speakers-container');
                 speakers.forEach((speaker, i) => {
-                    const card = document.createElement('div');
-                    card.className = 'speaker-card animate-in';
+                    const card = make('div', 'speaker-card animate-in');
                     card.style.animationDelay = `${i * 0.1}s`;
 
-                    const socialHTML = speaker.social_links.map(link =>
-                        `<a href="${link.url}" target="_blank" rel="noopener noreferrer" title="${link.name}">
-                            <img src="${link.icon}" alt="${link.name}" loading="lazy">
-                        </a>`
-                    ).join('');
+                    const photo = make('img', 'speaker-image');
+                    photo.src = safeUrl(speaker.image);
+                    photo.alt = speaker.name;
+                    photo.loading = 'lazy';
 
-                    card.innerHTML = `
-                        <img src="${speaker.image}" alt="${speaker.name}" class="speaker-image" loading="lazy">
-                        <div class="speaker-info">
-                            <h3>${speaker.name}</h3>
-                            <p class="speaker-title">${speaker.title}</p>
-                            <div class="social-links">${socialHTML}</div>
-                        </div>
-                    `;
+                    const info = make('div', 'speaker-info');
+                    const social = make('div', 'social-links');
+                    info.append(make('h3', '', speaker.name), make('p', 'speaker-title', speaker.title), social);
+
+                    (speaker.social_links || []).forEach(link => {
+                        const a = make('a');
+                        a.href = safeUrl(link.url);
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.title = link.name;
+                        const icon = make('img');
+                        icon.src = safeUrl(link.icon);
+                        icon.alt = link.name;
+                        icon.loading = 'lazy';
+                        a.appendChild(icon);
+                        social.appendChild(a);
+                    });
+
+                    card.append(photo, info);
                     speakersContainer.appendChild(card);
                 });
 
@@ -116,27 +135,33 @@
                     const type = resource.type || 'link';
                     const isSurvey = type === 'survey';
 
-                    const card = document.createElement('a');
-                    card.href = resource.url;
+                    const card = make('a');
+                    card.href = safeUrl(resource.url);
                     if (type === 'pdf') {
                         card.setAttribute('download', '');
                     }
                     card.target = resource.url.startsWith('http') ? '_blank' : '_self';
                     card.rel = 'noopener noreferrer';
-                    card.className = `resource-card${isSurvey ? ' survey' : ''} animate-in`;
+                    card.className = `resource-card${isSurvey ? ' survey' : ''}${resource.highlight ? ' highlight' : ''} animate-in`;
                     card.style.animationDelay = `${(speakers.length * 0.1) + (i * 0.08)}s`;
 
-                    card.innerHTML = `
-                        ${isSurvey ? '<span class="survey-badge">Feedback</span>' : ''}
-                        <div class="resource-icon ${type}">${ICONS[type] || ICONS.link}</div>
-                        <div class="resource-content">
-                            <h3>${resource.title}</h3>
-                            <p>${resource.description}</p>
-                        </div>
-                        <div class="resource-arrow">${ICONS.arrow}</div>
-                    `;
+                    if (isSurvey) {
+                        card.appendChild(make('span', 'survey-badge', 'Feedback'));
+                    }
+                    const icon = make('div', `resource-icon ${type}`);
+                    icon.innerHTML = ICONS[type] || ICONS.link;
+                    const content = make('div', 'resource-content');
+                    content.append(make('h3', '', resource.title), make('p', '', resource.description));
+                    const arrow = make('div', 'resource-arrow');
+                    arrow.innerHTML = ICONS.arrow;
+
+                    card.append(icon, content, arrow);
                     resourcesContainer.appendChild(card);
                 });
+            })
+            .catch(err => {
+                document.getElementById('event-description').textContent =
+                    `Could not load event_config.json: ${err.message}`;
             });
     </script>
 </body>
