@@ -123,20 +123,22 @@ Since `amplify-site/` is a **subfolder** inside a larger repository, follow thes
    - Check the box **My app is a monorepo**
    - In the **Monorepo root directory** field, type: `amplify-site`
 7. In the **Build settings** section:
-   - Amplify will detect the `amplify.yml` file automatically
-   - If it does not, paste this build spec:
+   - Amplify reads the build spec from `amplify.yml` at the **repository root** (not from this folder)
+   - If the build settings are not detected, paste this build spec:
      ```yaml
      version: 1
-     frontend:
-       phases:
-         build:
-           commands: []
-       artifacts:
-         baseDirectory: /
-         files:
-           - '**/*'
-       cache:
-         paths: []
+     applications:
+       - appRoot: amplify-site
+         frontend:
+           phases:
+             build:
+               commands: []
+           artifacts:
+             baseDirectory: .
+             files:
+               - '**/*'
+           cache:
+             paths: []
      ```
 8. Click **Next** and then **Save and deploy**
 
@@ -184,7 +186,6 @@ To remove the Amplify app and stop charges:
 
 ```
 amplify-site/
-  amplify.yml             # Amplify build configuration
   index.html              # Main page
   styles.css              # Styles
   event_config.json       # Event data (edit this)
@@ -196,8 +197,8 @@ amplify-site/
 | Problem | Solution |
 |---------|----------|
 | Amplify does not find the site files | Make sure you checked **My app is a monorepo** and set the root directory to `amplify-site` |
-| Amplify build fails | Verify that `amplify.yml` exists inside `amplify-site/` (not at the repo root) |
-| Page looks broken after deploy | Check the Amplify build logs - look for the line `baseDirectory: /` to confirm it is serving the right folder |
+| Amplify build fails | Verify that `amplify.yml` exists at the repository root and that its `appRoot` is `amplify-site` |
+| Page looks broken after deploy | Check the Amplify build logs for the artifacts step to confirm it is serving the right folder |
 | Images don't load | Verify the image paths in `event_config.json` match the files in `img/` |
 | Changes not showing | Check the Amplify Console for deployment status (takes about 1 minute) |
 | Only `amplify-site/` changes should trigger a deploy | In **App settings** > **Branch settings**, you can configure a path filter to only trigger on `amplify-site/**` changes |
