@@ -79,11 +79,11 @@ Add objects to the `resources` array with `title`, `description`, `url`, `type`,
 
 ## Cost
 
-The S3 + CDK and Amplify versions run at zero cost under [AWS Free Tier](https://aws.amazon.com/free/):
+A small event page costs little or nothing:
 
-- **Amazon S3**: 5 GB storage, 20,000 GET requests/month
-- **Amazon CloudFront**: 1 TB data transfer, 10M requests/month
-- **AWS Amplify**: 5 GB storage, 15 GB served/month
+- **New AWS accounts** get up to $200 in [Free Tier credits](https://aws.amazon.com/free/) and can choose the free account plan, which lasts 6 months or until the credits run out.
+- **S3 + CDK (optional)**: the CloudFront [flat-rate Free plan](https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plans.html) costs $0/month (1M requests, 100 GB, no overage). It needs the paid account plan. Enroll in the console; see [web-site/README.md](./web-site/README.md) for cleanup order.
+- **Amplify**: pay-as-you-go after the credits run out.
 
 The Vercel version is free under the [Vercel Hobby plan](https://vercel.com/pricing).
 
