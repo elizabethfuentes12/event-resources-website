@@ -4,7 +4,7 @@ Generate QR codes for your event resources website URL to share with attendees.
 
 ## Setup
 
-1. Install dependencies:
+1. Use Python 3.12 or later, then install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
