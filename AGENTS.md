@@ -9,7 +9,7 @@ Static "resources after my talk" page: one `index.html` renders `event_config.js
 - `amplify.yml` (repo root): the Amplify build spec. Amplify reads it from the root, not from `amplify-site/`.
 - `qr-generator/`: Jupyter notebook and pinned `requirements.txt`.
 
-`web-site/website/`, `amplify-site/` and `vercel-site/` hold copies of `index.html`, `styles.css`, `event_config.json`, `img/` and `presentation-deck.pdf`. Make a front-end change in all three and keep them identical.
+`web-site/website/`, `amplify-site/` and `vercel-site/` hold copies of `index.html`, `script.js`, `styles.css`, `event_config.json`, `img/` and `presentation-deck.pdf`. Make a front-end change in all three and keep them identical.
 
 ## Commands
 - CDK: see `web-site/README.md`. Test with `python -m pytest` in `web-site/`.

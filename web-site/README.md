@@ -185,6 +185,7 @@ web-site/
     web_site_stack.py       # CDK stack (S3 + CloudFront)
   website/
     index.html              # Main page
+    script.js               # Page logic
     styles.css              # Styles
     event_config.json       # Event data (edit this)
     img/                    # Speaker photos and icons

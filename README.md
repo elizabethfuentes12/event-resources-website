@@ -21,6 +21,17 @@ Share presentation decks, repos, and resources with your audience after talks an
 | **S3 + CDK** | Full infrastructure-as-code control | Yes | Medium |
 | **Vercel** | Fastest setup, no AWS needed | No | Low |
 
+## Prerequisites
+
+Full steps are in each version's README. Summary:
+
+| Option | You need |
+|--------|----------|
+| **Amplify** | AWS account, GitHub account, Git. No local tooling. ([guide](./amplify-site/README.md#prerequisites)) |
+| **S3 + CDK** | AWS account, AWS CLI v2.32.0+, Node.js 22+, Python 3.10+, AWS CDK CLI 2.1150.0. ([guide](./web-site/README.md#prerequisites)) |
+| **Vercel** | Vercel account (free tier), GitHub account, Git. No AWS account, Node.js or Python. ([guide](./vercel-site/README.md#prerequisites)) |
+| **QR notebook** | Python 3.12 (the version the pins in `qr-generator/requirements.txt` were tested on), then `pip install -r requirements.txt`. |
+
 ## How It Works
 
 All three versions share the same concept:
@@ -81,11 +92,13 @@ Add objects to the `resources` array with `title`, `description`, `url`, `type`,
 
 A small event page costs little or nothing:
 
-- **New AWS accounts** get up to $200 in [Free Tier credits](https://aws.amazon.com/free/) and can choose the free account plan, which lasts 6 months or until the credits run out.
-- **S3 + CDK (optional)**: the CloudFront [flat-rate Free plan](https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plans.html) costs $0/month (1M requests, 100 GB, no overage). It needs the paid account plan. Enroll in the console; see [web-site/README.md](./web-site/README.md) for cleanup order.
-- **Amplify**: pay-as-you-go after the credits run out.
+Checked against the linked pricing pages on 2026-12-17 (not re-checked since; prices change):
 
-The Vercel version is free under the [Vercel Hobby plan](https://vercel.com/pricing).
+- **New AWS Free Tier accounts** get up to $200 in credits and the account closes 6 months after opening or when credits run out, whichever is first ([AWS Free Tier](https://aws.amazon.com/free/)).
+- **S3 + CDK (optional)**: the CloudFront [flat-rate Free plan](https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plans.html) is $0/month with 1M requests and 100 GB included, and no overage charges. Free Tier accounts cannot use flat-rate plans, so this needs a paid account plan. Cleanup order is in [web-site/README.md](./web-site/README.md).
+- **Amplify**: the [Amplify pricing page](https://aws.amazon.com/amplify/pricing/) lists plans (Basic $0/mo, Pro $20/mo, Pro Plus $45/mo) with overages off by default. Hosting-specific rates are on a separate page, which this README has not checked.
+
+The Vercel version uses the [Vercel Hobby plan](https://vercel.com/pricing), listed at $0/month.
 
 ---
 

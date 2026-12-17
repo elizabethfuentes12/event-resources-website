@@ -187,6 +187,7 @@ To remove the Amplify app and stop charges:
 ```
 amplify-site/
   index.html              # Main page
+  script.js               # Page logic
   styles.css              # Styles
   event_config.json       # Event data (edit this)
   img/                    # Speaker photos and icons

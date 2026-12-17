@@ -190,6 +190,7 @@ To remove the Vercel project:
 vercel-site/
   vercel.json             # Vercel configuration (routing, headers)
   index.html              # Main page
+  script.js               # Page logic (no inline script; CSP forbids it)
   styles.css              # Styles
   event_config.json       # Event data (edit this)
   img/                    # Speaker photos and icons
